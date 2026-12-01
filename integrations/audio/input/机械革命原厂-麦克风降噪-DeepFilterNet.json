@@ -54,7 +54,7 @@
           "gain": -2.0,
           "frequency": 280.0,
           "q": 1.3,
-          "width": 215.0
+          "width": 1.07
         },
         "band1": {
           "type": "Bell",
@@ -65,7 +65,7 @@
           "gain": 2.5,
           "frequency": 3000.0,
           "q": 1.1,
-          "width": 2700.0
+          "width": 1.24
         },
         "band2": {
           "type": "Hi-shelf",
@@ -76,7 +76,7 @@
           "gain": -1.5,
           "frequency": 9000.0,
           "q": 0.707,
-          "width": 4000.0
+          "width": 1.92
         }
       },
       "right": {
@@ -89,7 +89,7 @@
           "gain": -2.0,
           "frequency": 280.0,
           "q": 1.3,
-          "width": 215.0
+          "width": 1.07
         },
         "band1": {
           "type": "Bell",
@@ -100,7 +100,7 @@
           "gain": 2.5,
           "frequency": 3000.0,
           "q": 1.1,
-          "width": 2700.0
+          "width": 1.24
         },
         "band2": {
           "type": "Hi-shelf",
@@ -111,7 +111,7 @@
           "gain": -1.5,
           "frequency": 9000.0,
           "q": 0.707,
-          "width": 4000.0
+          "width": 1.92
         }
       }
     },
@@ -119,7 +119,7 @@
       "bypass": false,
       "input-gain": 0.0,
       "output-gain": 0.0,
-      "dry": -100.0,
+      "dry": -80.01,
       "wet": 0.0,
       "mode": "Downward",
       "attack": 10.0,
@@ -135,10 +135,10 @@
       "input-gain": 0.0,
       "output-gain": 0.0,
       "mode": "Herm Thin",
-      "oversampling": "Half x2(2L)",
+      "oversampling": "Half x2/24 bit",
       "lookahead": 5.0,
       "attack": 2.0,
-      "release": 30.0,
+      "release": 20.0,
       "threshold": -1.5,
       "alr": true,
       "alr-attack": 5.0,

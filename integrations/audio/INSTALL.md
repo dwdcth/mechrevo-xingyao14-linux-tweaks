@@ -21,6 +21,9 @@
   - **`机械革命原厂-游戏.json`**：去掉易模糊定位的混响，改为纯净宽声场（`0.28`）+ 脚步声/枪械高频强化 + 宽松动态保留远近距离感
 - `input/`（1 套输入预设）：
   - **`机械革命原厂-麦克风降噪-DeepFilterNet.json`**：`90 Hz` 高通 + `DeepFilterNet`（`40 dB` 衰减，不开硬噪声门防吞字）+ 轻度人声 EQ + 语音稳压压缩（对应原厂 `CaptureCompressor`）+ `-1.5 dB` 限幅防爆麦
+- `pipewire/50-easyeffects-quantum.conf`：限制 `default.clock.min-quantum = 512`，防止低延迟应用拉低缓冲导致 EasyEffects 爆音/xrun
+- `wireplumber/50-mic-priority.conf`：通过 PCI 总线无关通配匹配禁用未接线的 ALC256 `Mic1`（Digital Microphone）
+- `systemd/mic-default.service`：用户态开机/重启音频后动态将 `Mic2`（Stereo Microphone）设为默认输入源
 - `legacy/`：早期 16-bit 单声道 FIR 与旧版实验预设归档（历史参考，勿直接拷贝进 EasyEffects）
 - `scripts/`：原厂 `.nsx` 解码与 FIR 分析脚本
 
@@ -35,7 +38,13 @@ cp output/*.json ~/.local/share/easyeffects/output/
 cp input/*.json ~/.local/share/easyeffects/input/
 cp mechrevo-star14-nahimic-raw-f32.irs ~/.local/share/easyeffects/irs/
 
-# 2. 登录自启（后台服务模式）
+# 2. 部署 PipeWire min-quantum 保护与 WirePlumber 假数字麦禁用规则
+mkdir -p ~/.config/pipewire/pipewire.conf.d ~/.config/wireplumber/wireplumber.conf.d ~/.config/systemd/user
+cp pipewire/50-easyeffects-quantum.conf ~/.config/pipewire/pipewire.conf.d/
+cp wireplumber/50-mic-priority.conf ~/.config/wireplumber/wireplumber.conf.d/
+cp systemd/mic-default.service ~/.config/systemd/user/
+
+# 3. 登录自启（后台服务模式）
 mkdir -p ~/.config/autostart
 cat > ~/.config/autostart/easyeffects.desktop <<'EOF'
 [Desktop Entry]
@@ -47,22 +56,27 @@ X-GNOME-Autostart-enabled=true
 NoDisplay=true
 EOF
 
-# 3. 启动服务并加载默认预设
+# 4. 重载音频服务并加载默认预设
 systemctl --user daemon-reload
+systemctl --user restart pipewire pipewire-pulse wireplumber
+systemctl --user enable --now mic-default.service
 systemctl --user restart app-easyeffects@autostart.service
 easyeffects -l 机械革命原厂-全能均衡
 easyeffects -l 机械革命原厂-麦克风降噪-DeepFilterNet
 ```
 
-> **重要**：系统扬声器音量请保持在 **100% 以内**（推荐 50%–85%）。超过 100% 会在 EasyEffects 限幅器之后叠加 PipeWire 软件硬放大，造成数字削波破音。
+> **重要**：系统扬声器音量与单个应用流音量请保持在 **100% 以内**（推荐 50%–85%）。超过 100% 会在 EasyEffects 限幅器之后叠加 PipeWire 软件硬放大（立方倍增，110% ≈ +2.5 dB、150% ≈ +10.6 dB），直接突破 `-1.5 dBFS` 峰值余量造成 DAC 数字削波破音。
 
 ## 调音排坑记录（相对旧版的核心改进）
 
 1. **无损 32-bit 立体声 FIR + `autogain: false`**：原厂 FIR 原始峰值为 `1.02`，旧版转 16-bit 单声道并开启 `convolver autogain` 会额外把整体电平压低 3.6–6 dB。
-2. **修正原厂 EQ 带宽（Q 值）**：原厂 `BassBoost`（`250 Hz`, `0.707 oct`）精确对应 `Q = 2.02`；`VoiceBoost`（`500–4000 Hz`, 3 oct）精确对应 `Q = 0.45`，并轻收 `1250 Hz` 叠加鼻音峰。
-3. **补齐多段压缩参数与原厂 `Attenuator` 保护**：修正旧版 `dry: 0.0`（混入未压缩干声）、`knee: +6`（LSP 插件负值才是软拐点）与缺失 `ReferenceDB = -12 dB` 补偿增益的问题；用 4 段压缩（分频 `200 / 900 / 4500 Hz`）兼顾 `< 900 Hz` 扬声器振膜防拍边保护与人声响度抬升。
-4. **关闭 `Limiter ALR` 释放有效 RMS**：开启 `alr: true` 会将整段输出平均响度压死在 `-14.4 dBFS`；改为 `alr: false` + `Herm Thin` + `2x 过采样` + `-1.0 dB` 限幅后，轻声会议（`-25.6 dBFS`）与正常视频（`-15.5 dBFS`）均可稳定输出约 `-6.9 dBFS` RMS 且实测 **0 削波采样点**。
+2. **修正原厂 EQ 带宽（Q 值）与 EasyEffects 8.3.3 参数校验**：原厂 `BassBoost`（`250 Hz`, `0.707 oct`）精确对应 `Q = 2.02`；`VoiceBoost`（`500–4000 Hz`, 3 oct）精确对应 `Q = 0.45`，并轻收 `1250 Hz` 叠加鼻音峰；同时将 EQ `width` 改为倍频程值（`<= 12`）、`dry` 改为 `-80.01`、`limiter.release` 改为 `20.0 ms`、`oversampling` 改为 `Half x2/24 bit`（旧版 `Half x2(2L)` 在 8.3.3 中会静默回退到无过采样）。
+3. **补齐多段压缩参数与增益分级**：修正旧版 `dry: 0.0`（混入未压缩干声）、`knee: +6`（LSP 插件负值才是软拐点）；用 4 段压缩（分频 `200 / 900 / 4500 Hz`）兼顾 `< 900 Hz` 扬声器振膜防拍边保护与人声响度抬升，并将 `output-gain` 控制在 `3.5–4.5 dB` 合理区间，避免多软件同时发声叠加时把限幅器前级顶到 `+13~+20 dBFS` 过载。
+4. **启用温和平滑 `Limiter ALR` 防止多软件混音破音**：关闭 `alr` 在多音频并发（如后台播放音乐/视频时触发提示音或语音）时极易让瞬间峰值把限幅器压出 25%–48% THD 削波失真；改用 `alr: true` + `alr-knee: +3.0 dB` + `alr-attack: 5 ms` / `alr-release: 100 ms` + `-1.5 dB` 阈值与 `Half x2/24 bit` 过采样，既保留充足响度，又在多路混音过载时把 THD 压到 `< 1%`。
 5. **修正自启参数**：EasyEffects 8.x 中 `-p` 为列出预设而非加载预设，后台常驻应使用 `--service-mode`。
+6. **建议配合 PipeWire `min-quantum = 512` 与通配符禁用假数字麦 `Mic1`**：
+   - 将 `~/.config/pipewire/pipewire.conf.d/50-easyeffects-quantum.conf` 设为 `default.clock.min-quantum = 512`，防止低延迟应用把 8 插件链拉低到 32/128 samples 引发爆音/xrun；
+   - 将 `~/.config/wireplumber/wireplumber.conf.d/50-mic-priority.conf` 写成 PCI 总线号无关的通配正则（`~alsa_input\.pci-.*\.HiFi__Mic1__source`），避免 PCI 地址从 `c1_00.6` 漂移到 `c2_00.6` 后失效导致系统选中未接线的 `Digital Microphone (Mic1)`。
 
 ## 验证
 

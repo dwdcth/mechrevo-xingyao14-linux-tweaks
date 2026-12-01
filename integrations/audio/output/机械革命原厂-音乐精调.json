@@ -65,7 +65,7 @@
           "gain": 4.5,
           "frequency": 250.0,
           "q": 2.02,
-          "width": 124.0
+          "width": 0.71
         },
         "band1": {
           "type": "Bell",
@@ -76,7 +76,7 @@
           "gain": -2.0,
           "frequency": 1250.0,
           "q": 2.0,
-          "width": 625.0
+          "width": 0.71
         },
         "band2": {
           "type": "Bell",
@@ -87,7 +87,7 @@
           "gain": 4.0,
           "frequency": 1414.0,
           "q": 0.45,
-          "width": 3140.0
+          "width": 2.75
         },
         "band3": {
           "type": "Hi-shelf",
@@ -98,7 +98,7 @@
           "gain": 2.0,
           "frequency": 8000.0,
           "q": 0.707,
-          "width": 4000.0
+          "width": 1.92
         }
       },
       "right": {
@@ -111,7 +111,7 @@
           "gain": 4.5,
           "frequency": 250.0,
           "q": 2.02,
-          "width": 124.0
+          "width": 0.71
         },
         "band1": {
           "type": "Bell",
@@ -122,7 +122,7 @@
           "gain": -2.0,
           "frequency": 1250.0,
           "q": 2.0,
-          "width": 625.0
+          "width": 0.71
         },
         "band2": {
           "type": "Bell",
@@ -133,7 +133,7 @@
           "gain": 4.0,
           "frequency": 1414.0,
           "q": 0.45,
-          "width": 3140.0
+          "width": 2.75
         },
         "band3": {
           "type": "Hi-shelf",
@@ -144,7 +144,7 @@
           "gain": 2.0,
           "frequency": 8000.0,
           "q": 0.707,
-          "width": 4000.0
+          "width": 1.92
         }
       }
     },
@@ -162,8 +162,8 @@
     "multiband_compressor#0": {
       "bypass": false,
       "input-gain": 0.0,
-      "output-gain": 6.5,
-      "dry": -100.0,
+      "output-gain": 3.5,
+      "dry": -80.01,
       "wet": 0.0,
       "compressor-mode": "Modern",
       "envelope-boost": "None",
@@ -178,7 +178,7 @@
         "release-time": 160.0,
         "ratio": 3.0,
         "knee": -6.0,
-        "makeup": 4.0,
+        "makeup": 3.0,
         "compression-mode": "Downward"
       },
       "band1": {
@@ -193,7 +193,7 @@
         "release-time": 120.0,
         "ratio": 2.4,
         "knee": -6.0,
-        "makeup": 5.5,
+        "makeup": 4.0,
         "compression-mode": "Downward"
       },
       "band2": {
@@ -208,7 +208,7 @@
         "release-time": 120.0,
         "ratio": 1.8,
         "knee": -6.0,
-        "makeup": 6.5,
+        "makeup": 5.0,
         "compression-mode": "Downward"
       },
       "band3": {
@@ -223,7 +223,7 @@
         "release-time": 100.0,
         "ratio": 1.8,
         "knee": -6.0,
-        "makeup": 4.5,
+        "makeup": 3.5,
         "compression-mode": "Downward"
       },
       "band4": {
@@ -265,12 +265,15 @@
       "input-gain": 0.0,
       "output-gain": 0.0,
       "mode": "Herm Thin",
-      "oversampling": "Half x2(2L)",
+      "oversampling": "Half x2/24 bit",
       "lookahead": 5.0,
-      "attack": 1.0,
-      "release": 30.0,
-      "threshold": -1.0,
-      "alr": false,
+      "attack": 2.0,
+      "release": 20.0,
+      "threshold": -1.5,
+      "alr": true,
+      "alr-attack": 5.0,
+      "alr-release": 120.0,
+      "alr-knee": 3.0,
       "gain-boost": false
     }
   }
